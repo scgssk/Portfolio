@@ -1,17 +1,9 @@
 import { useState } from 'react'
-import Specimen from './Specimen'
-import { useLoad } from '../lib/useLoad'
 import { LINKS } from '../data/content'
 
-const MACRO = {
-  type: 'arrowhead',
-  dark: true,
-  view: { height: 4.6, width: 8.5, yaw: 0.34, pitch: -0.16, roll: 0.12, x: 0.4, y: 0.3 },
-}
 const env = import.meta.env
 
 export default function Contact() {
-  const load = useLoad(1)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle')
 
@@ -59,15 +51,14 @@ export default function Contact() {
   }
 
   return (
-    <section className="contact" id="contact">
-      <Specimen load={load} field="strain" options={MACRO} label="Close view of the stretched lattice with strain contours" />
-      <div className="plate">
-        <h2>Working on metamaterials, or need something built?</h2>
+    <section className="contact" id="contact" data-beads="mail">
+      <div className="over">
+        <h2>Write to me</h2>
         <form onSubmit={submit} noValidate>
-          {field('name', 'Name', { type: 'text', autoComplete: 'name' })}
-          {field('email', 'Email', { type: 'email', autoComplete: 'email' })}
+          {field('name', 'Your name', { type: 'text', autoComplete: 'name' })}
+          {field('email', 'Your email', { type: 'email', autoComplete: 'email' })}
           {field('message', 'Message', { rows: 4 }, 'textarea')}
-          <button className="button" disabled={status === 'sending'}>{status === 'sending' ? 'Sending' : 'Send message'}</button>
+          <button disabled={status === 'sending'}>{status === 'sending' ? 'Sending' : 'Send message'}</button>
           <p role="status">
             {status === 'sent' && 'Message sent. I will reply by email.'}
             {status === 'failed' && <>The message was not sent. Try again, or reach me on <a href={LINKS.linkedin}>LinkedIn</a>.</>}

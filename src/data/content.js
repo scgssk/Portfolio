@@ -5,51 +5,111 @@ export const LINKS = {
   linkedin: 'https://linkedin.com/in/scgssk',
   resume: '/resume.pdf',
   certificates: 'https://drive.google.com/drive/folders/12wxQQv_VwwaFh0wGA06EJ5ZTtjq9Gc1U?usp=sharing',
-  study: 'https://github.com/scgssk/DAH_Inverse_Design',
-  notebook: 'https://colab.research.google.com/github/scgssk/DAH_Inverse_Design/blob/Master/dah_rigid_inverse_design(final).ipynb',
 }
 
-export const SIMULATION = [
+// `art` names a drawing in src/lib/beads.js, `accent` is its second colour
+export const PROJECTS = [
   {
-    flow: 'airfoil',
-    name: 'Airfoil Studio',
-    text: 'Inverse design for wings. Give it a target lift and a Reynolds number, and it returns three to five different NACA airfoils, each re-checked in XFOIL and shown with error bars from wind-tunnel data.',
-    facts: [['469,854', 'XFOIL cases in the training dataset']],
+    art: 'airfoil',
+    accent: '#22bfc4',
+    name: 'Airfoil Designer',
+    text: 'Say how much lift you need and get wing sections that match. Then watch the air flow past them in a live wind tunnel.',
+    tools: 'Python, NumPy, JavaScript',
     link: 'https://github.com/scgssk/Airfoil-Designer',
+    demo: 'https://airfoil-designer.onrender.com',
   },
   {
-    flow: 'cylinder',
-    name: 'AI Fluid Dynamics Laboratory',
-    text: 'Flow past a cylinder, solved by a classical Navier–Stokes solver and by three neural networks, then compared live in the browser.',
-    bars: [['FNO', 2.3], ['PINN', 4.8], ['DeepONet', 9.3]],
-    barNote: 'Error against the classical solver at Re = 20',
-    link: 'https://github.com/scgssk/2D-Navier-Stokes-visualization',
+    art: 'sahayak',
+    accent: '#f8c22f',
+    name: 'Sahayak AI',
+    text: 'A mobile teaching assistant for low-resource classrooms. Teachers use it to make stories, worksheets and lesson plans in the language they teach in.',
+    tools: 'React Native, Express, Gemini',
+    link: 'https://github.com/scgssk/Sahayak-Ai',
+  },
+  {
+    art: 'weblite',
+    accent: '#4f7bff',
+    name: 'WebLite',
+    text: 'An open-source language for building websites. Describe a site in a short YAML file and get finished HTML and CSS.',
+    tools: 'Python, YAML',
+    link: 'https://github.com/scgssk/WebLite-DSL',
+    demo: 'https://weblite-tryit.vercel.app/',
+  },
+  {
+    art: 'sheshield',
+    accent: '#ff5a36',
+    name: 'SheShield',
+    text: 'A women’s safety app with emergency SOS alerts, live location sharing and safer route suggestions.',
+    tools: 'React Native, Firebase, Google Maps',
+    link: 'https://github.com/scgssk/SheShield',
+  },
+  {
+    art: 'ironmind',
+    accent: '#2fd3a2',
+    name: 'IronMind',
+    text: 'Daily commitments, streaks and a full-screen focus timer.',
+    tools: 'React, Express, Gemini',
+    link: 'https://github.com/scgssk/IronMind-Web',
+  },
+  {
+    art: 'paisa',
+    accent: '#f88c26',
+    name: 'Paisa Path',
+    text: 'A money tracker that spots spending patterns and suggests where to save.',
+    tools: 'Next.js, MongoDB',
+    link: 'https://github.com/scgssk/paisapath',
+  },
+  {
+    art: 'quiz',
+    accent: '#c7e23c',
+    name: 'Multiplayer Quiz',
+    text: 'An online board game for two. The faster you answer, the further you move.',
+    tools: 'JavaScript, Node.js',
+    link: 'https://github.com/scgssk/QuizGame',
   },
 ]
 
-export const SOFTWARE = [
-  { name: 'Sahayak AI', text: 'A mobile teaching assistant for low-resource classrooms. It writes stories, worksheets and lesson plans in several languages.', tools: 'React Native, Express, Gemini', link: 'https://github.com/scgssk/Sahayak-Ai' },
-  { name: 'WebLite', text: 'An open-source language for building websites. Describe a site in a short YAML file and get finished HTML and CSS.', tools: 'Python, YAML', link: 'https://github.com/scgssk/WebLite-DSL', demo: 'https://weblite-tryit.vercel.app/' },
-  { name: 'SheShield', text: 'A women’s safety app with emergency SOS alerts, live location sharing and safer route suggestions.', tools: 'React Native, Firebase, Google Maps', link: 'https://github.com/scgssk/SheShield' },
-  { name: 'IronMind', text: 'Daily commitments, streaks and a full-screen focus timer, with AI that turns a regret into something to act on.', tools: 'React, Express, Gemini', link: 'https://github.com/scgssk/IronMind-Web' },
-  { name: 'Multiplayer Quiz', text: 'A quiz game for several players at once.', tools: 'JavaScript', link: 'https://github.com/scgssk/QuizGame' },
+// Shown beside the lattice in the hero
+export const INTRO = [
+  ['Research', 'Design of auxetic metamaterials using AI'],
+  ['Development', 'Mobile apps, websites and desktop apps'],
+  ['Now', 'Direct PhD and Junior Research Fellow at IIITDM\u00a0Kancheepuram'],
+]
+
+export const RESEARCH = {
+  line: 'I am working on the design of auxetic metamaterials using AI.',
+  detail: 'Direct PhD at IIITDM Kancheepuram, under the guidance of Dr.\u00a0Rajnish\u00a0Mallick.',
+  school: 'School of Interdisciplinary Design and Innovation (SIDI)',
+  about: 'Most materials get thinner when you stretch them. Auxetic metamaterials get wider. The effect comes mainly from their geometry, and I use AI to help design it.',
+}
+
+export const EDUCATION = [
+  { what: 'Direct PhD', where: 'School of Interdisciplinary Design and Innovation (SIDI), IIITDM Kancheepuram', when: 'Aug 2026 – now', text: 'Guided by Dr. Rajnish Mallick.' },
+  { what: 'B.E. in Computer Science and Engineering', where: 'Meenakshi College of Engineering, Chennai', when: '2022 – 2026', text: 'CGPA 9.02 out of 10. Academic topper in 2022–23 and 2024–25.' },
+  { what: 'Higher secondary, Computer Science', where: 'Amrita Vidyalayam', when: '2020 – 2022', text: 'Scored 90%.' },
 ]
 
 export const EXPERIENCE = [
-  { role: 'Full Stack Developer Intern', place: 'Qwicksoft Solutions, Chennai', when: 'Jul – Sep 2025', text: 'Built a React Native app for freight management, with real-time tracking and logistics data from live APIs.' },
-  { role: 'Junior Java Developer and Scrum Master', place: 'Brainmint, Chennai', when: 'Feb – May 2025', text: 'Developed Java backend modules, ran stand-ups and planned sprints.' },
-  { role: 'AI and ML Intern', place: 'Infosys Springboard', when: '', text: 'Trained models for prediction and classification with scikit-learn and TensorFlow.' },
+  { what: 'Junior Research Fellow', where: 'AIMS Research Lab, IIITDM Kancheepuram', when: 'Aug 2026 – now', text: 'Research and teaching assistant.', site: 'https://aims-research-lab.github.io' },
+  { what: 'AI Intern', where: 'Infosys Springboard', when: 'Oct – Dec 2025', text: 'Trained models for prediction and classification with scikit-learn and TensorFlow.' },
+  { what: 'Full Stack Developer Intern', where: 'Qwicksoft Solutions, Chennai', when: 'Jul – Sep 2025', text: 'Built a React Native app for freight management, with real-time tracking and logistics data from live APIs.' },
+  { what: 'Junior Java Developer and Scrum Master', where: 'BrainMint, Chennai', when: 'Jan – May 2025', text: 'Developed Java backend modules, ran stand-ups and planned sprints. Named best employee of the month.' },
 ]
 
-export const EDUCATION = {
-  degree: 'B.E. in Computer Science and Engineering',
-  place: 'Meenakshi College of Engineering',
-  when: '2022 – 2026',
-  grade: '9.02',
-}
+export const PAPERS = [
+  { what: 'AEON: an energy-aware optimization engine for Python machine learning pipelines', link: 'https://irjaeh.com/index.php/journal/article/view/1675', where: 'International Research Journal on Advanced Engineering Hub', when: 'May 2026', text: 'Makes machine learning code use less energy. Written with Srivatsan P.' },
+  { what: 'Ather: meeting joule budgets on IoT inference nodes', where: 'NCAIQUBIT ’26, Karpagam Academy of Higher Education, Coimbatore', when: 'Mar 2026', text: 'Adapts Python scripts so that small devices stay within an energy limit.' },
+]
+
+export const AWARDS = [
+  { what: 'Top 1% in NPTEL’s Machine Learning for Core Engineering Disciplines', where: 'NPTEL', when: 'Jul – Oct 2026', text: 'Scored 96%.' },
+  { what: 'First prize for paper presentation', where: 'NCAAIET 25, Sri Sairam Engineering College', when: '2025', text: 'A paper on AI in finance that began as a hackathon idea.' },
+  { what: 'State level, TN Skills', where: 'Naan Mudhalvan, Tamil Nadu', when: 'Dec 2025', text: 'Reached the third level in web technologies.' },
+  { what: 'Winner, Web Showdown', where: 'Saveetha Engineering College', when: 'Nov 2024', text: 'First prize in a web development contest, with the CodeKrafters Club team.' },
+]
 
 export const SKILLS = [
-  ['AI and simulation', 'Python, NumPy, pandas, scikit-learn, PyTorch, TensorFlow'],
-  ['Web and mobile', 'JavaScript, React, React Native, Node.js, Express, Tailwind CSS'],
-  ['Data and tools', 'MongoDB, SQL, Java, Git, Docker, Linux, n8n, Figma'],
+  ['Web and mobile', 'JavaScript, React, React Native, Next.js, Node.js, Express, Tailwind CSS'],
+  ['AI and data', 'Python, NumPy, pandas, scikit-learn, TensorFlow, MongoDB, SQL'],
+  ['Tools and teamwork', 'Java, Git, Docker, Linux, n8n, Figma, Scrum'],
 ]

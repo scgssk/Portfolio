@@ -1,142 +1,175 @@
-// Builds the two lattices as lists of walls. Units: arrowhead half-width = 1.
+// The double-arrow lattice in the hero.
+// Its walls keep their length and hinge at the joints, so when it is pulled taller it also
+// gets wider. The vertex shader works the joints out from one number, the half-width `w`.
+import * as THREE from 'three'
 
-const cot = (deg) => 1 / Math.tan((deg * Math.PI) / 180)
+const COLS = 7
+const ROWS = 5
+const REST = 0.86                                      // half-width of a cell before pulling
+const FULL = 1.12                                      // and fully pulled
+const L1 = 1 / Math.sin(Math.PI / 3)                   // short walls
+const L2 = 2                                           // long walls
+const R = 0.125                                        // half the wall thickness
+const D = 0.42                                         // half the depth
+const BEVEL = 0.045
 
-// Double arrowhead: short walls at t1 and long walls at t2, measured from vertical.
-export function arrowhead({ cols = 5, rows = 8, t1 = 60, t2 = 30 } = {}) {
-  const c1 = cot(t1)
-  const H = cot(t2) - c1
-  const half = (cols - 1) / 2
-  const walls = []
-  for (let k = 0; k < rows; k++) {
-    for (let i = 0; i < cols; i++) {
-      const x = 2 * (i - half)
-      for (const s of [-1, 1]) {
-        walls.push([x, k * H + c1, x + s, k * H])
-        walls.push([x, (k + 1) * H + c1, x + s, k * H])
+const BANDS = [
+  '#2b2f8c', '#2f5fd0', '#2a98de', '#22bfc4', '#39c98a', '#8ed64f',
+  '#d6dc3c', '#f8c22f', '#f88c26', '#e64d20', '#a81818',
+]
+
+const c1 = (w) => Math.sqrt(L1 * L1 - w * w)
+const pitch = (w) => Math.sqrt(L2 * L2 - w * w) - c1(w)
+const middle = (w) => (ROWS * pitch(w) + c1(w)) / 2
+export const widthAt = (load) => REST + (FULL - REST) * load
+// Height of the middle of the central opening, which the camera flies through.
+export const openingY = (load) => {
+  const w = widthAt(load)
+  return (Math.floor(ROWS / 2) + 0.5) * pitch(w) + c1(w) - middle(w)
+}
+
+// Outline of a wall, front to back, with a small rounded edge: [distance from the axis, z, normal]
+function profile(r) {
+  const p = []
+  for (const s of [1, -1]) {
+    const steps = [0, 1, 2, 3, 4].map((k) => (k / 4) * (Math.PI / 2))
+    if (s < 0) steps.reverse()
+    for (const a of steps) {
+      p.push([r - BEVEL + Math.sin(a) * BEVEL, s * (D - BEVEL + Math.cos(a) * BEVEL), Math.sin(a), s * Math.cos(a)])
+    }
+  }
+  return p
+}
+
+function geometry() {
+  const pos = [], nor = [], A = [], B = [], U = []
+  // v: [along, across, z, normal along, across, z, u]
+  const put = (a, b, ...vs) => {
+    for (let k = 0; k < vs.length; k += 3) {
+      const [p, q, r] = vs.slice(k, k + 3)
+      const [e, f] = [q, r].map((v) => [v[0] + v[6] - p[0] - p[6], v[1] - p[1], v[2] - p[2]])
+      const out = (e[1] * f[2] - e[2] * f[1]) * (p[3] + q[3] + r[3]) + (e[2] * f[0] - e[0] * f[2]) * (p[4] + q[4] + r[4])
+        + (e[0] * f[1] - e[1] * f[0]) * (p[5] + q[5] + r[5])
+      for (const v of out < 0 ? [p, r, q] : [p, q, r]) {   // keep every triangle facing outwards
+        pos.push(v[0], v[1], v[2]); nor.push(v[3], v[4], v[5]); A.push(...a); B.push(...b); U.push(v[6])
       }
     }
   }
-  const bottom = -0.55
-  for (let i = 0; i < cols; i++) walls.push([2 * (i - half), c1, 2 * (i - half), bottom])
-  return center(walls, bottom, rows * H + c1, cols)
-}
+  const quad = (a, b, p, q, r, s) => put(a, b, p, q, r, p, r, s)
 
-export function hexagon({ cols = 5, rows = 6 } = {}) {
-  const W = 10 / cols
-  const a = W / Math.sqrt(3)
-  const seen = new Map()
-  for (let r = 0; r < rows; r++) {
-    const n = cols - (r % 2)
-    for (let i = 0; i < n; i++) {
-      const cx = (i - (n - 1) / 2) * W
-      const cy = r * 1.5 * a
-      const p = [[0, -a], [W / 2, -a / 2], [W / 2, a / 2], [0, a], [-W / 2, a / 2], [-W / 2, -a / 2]]
-      p.forEach((q, j) => {
-        const s = p[(j + 1) % 6]
-        const w = [cx + q[0], cy + q[1], cx + s[0], cy + s[1]]
-        seen.set(`${((w[0] + w[2]) * 50) | 0},${((w[1] + w[3]) * 50) | 0}`, w)
-      })
+  const wall = profile(R)
+  const bar = (a, b) => {
+    const at = (u, side, [d, z, nd, nz]) => [0, side * d, z, 0, side * nd, nz, u]
+    for (const side of [1, -1]) {
+      for (let i = 0; i < wall.length - 1; i++) quad(a, b, at(0, side, wall[i]), at(1, side, wall[i]), at(1, side, wall[i + 1]), at(0, side, wall[i + 1]))
+    }
+    for (const z of [1, -1]) {
+      const f = [R - BEVEL, z * D, 0, z]
+      quad(a, b, at(0, 1, f), at(1, 1, f), at(1, -1, f), at(0, -1, f))
     }
   }
-  return center([...seen.values()], -a, (rows - 1) * 1.5 * a + a, (cols * W) / 2)
-}
 
-function center(walls, y0, y1, halfWidth) {
-  const m = (y0 + y1) / 2
-  return {
-    walls: walls.map(([a, b, c, d]) => [a, b - m, c, d - m]),
-    halfHeight: (y1 - y0) / 2,
-    halfWidth,
+  const pin = profile(R * 1.04).map(([d, z, nd, nz]) => [d, z * 1.03, nd, nz])
+  const joint = (a) => {
+    const n = 20
+    const at = (t, [d, z, nd, nz]) => [Math.cos(t) * d, Math.sin(t) * d, z, Math.cos(t) * nd, Math.sin(t) * nd, nz, 0]
+    for (let k = 0; k < n; k++) {
+      const s = (k / n) * Math.PI * 2
+      const t = ((k + 1) / n) * Math.PI * 2
+      for (let i = 0; i < pin.length - 1; i++) quad(a, a, at(s, pin[i]), at(t, pin[i]), at(t, pin[i + 1]), at(s, pin[i + 1]))
+      put(a, a, [0, 0, pin[0][1], 0, 0, 1, 0], at(s, pin[0]), at(t, pin[0]))
+    }
   }
-}
 
-// Turns the walls into an extruded mesh.
-// Vertex: x, y, z, normal x, normal y, normal z, joint (0..1), bend (-1..1), kind
-// kind: 0 lattice, 1 grip, 2 reference line
-export function buildMesh({ walls, halfHeight, halfWidth }, { thickness = 0.27, depth = 0.75, grips = true, refs = false } = {}) {
-  const out = []
-  const r = thickness / 2
-  const z = depth / 2 + 0.012
+  // A joint is [column in half-widths, row, 1 if it is the point of an arrow]
   const joints = new Map()
-  for (const [a, b, c, d] of walls) {
-    joints.set(`${Math.round(a * 100)},${Math.round(b * 100)}`, [a, b])
-    joints.set(`${Math.round(c * 100)},${Math.round(d * 100)}`, [c, d])
-  }
-  const J = [...joints.values()]
-  const hot = (x, y) => {
-    let m = 9
-    for (const [a, b] of J) m = Math.min(m, (a - x) ** 2 + (b - y) ** 2)
-    return Math.exp(-m / 0.07)
-  }
-  const tri = (...v) => v.forEach((q) => out.push(...q))
-  const quad = (a, b, c, d) => tri(a, b, c, a, c, d)
-
-  // walls overlap at the joints, so step their faces slightly to avoid flicker
-  walls.forEach(([x0, y0, x1, y1], w) => {
-    const z = depth / 2 - 0.012 * (w % 3)
-    const len = Math.hypot(x1 - x0, y1 - y0)
-    const tx = (x1 - x0) / len
-    const ty = (y1 - y0) / len
-    const nx = -ty
-    const ny = tx
-    const n = 14
-    const at = (i, s, zz, N) => {
-      const u = i / n
-      const x = x0 + (x1 - x0) * u + nx * r * s
-      const y = y0 + (y1 - y0) * u + ny * r * s
-      const j = hot(x, y)
-      return [x, y, zz, ...N, j, s * Math.sin(2 * Math.PI * u) * (1 - Math.min(1, 1.6 * j)), 0]
-    }
-    for (let i = 0; i < n; i++) {
-      const F = [0, 0, 1]
-      quad(at(i, -1, z, F), at(i + 1, -1, z, F), at(i + 1, 0, z, F), at(i, 0, z, F))
-      quad(at(i, 0, z, F), at(i + 1, 0, z, F), at(i + 1, 1, z, F), at(i, 1, z, F))
+  const seen = (j) => { joints.set(j.join(), j); return j }
+  for (let k = 0; k < ROWS; k++) {
+    for (let i = 0; i < COLS; i++) {
+      const x = 2 * i - (COLS - 1)
       for (const s of [-1, 1]) {
-        const N = [nx * s, ny * s, 0]
-        quad(at(i, s, -z, N), at(i + 1, s, -z, N), at(i + 1, s, z, N), at(i, s, z, N))
+        bar(seen([x, k, 1]), seen([x + s, k, 0]))
+        bar(seen([x, k + 1, 1]), seen([x + s, k, 0]))
       }
     }
+  }
+  joints.forEach(joint)
+
+  const g = new THREE.BufferGeometry()
+  const add = (name, data, size) => g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(data), size))
+  add('position', pos, 3); add('normal', nor, 3); add('jointA', A, 3); add('jointB', B, 3); add('along', U, 1)
+  return g
+}
+
+// Black spray-paint dots on white, as used for digital image correlation. Tiles seamlessly.
+const TILE = 2.4                                       // size of the tile, in lattice units
+function speckle() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 1024
+  const g = c.getContext('2d')
+  g.fillStyle = '#fff'
+  g.fillRect(0, 0, 1024, 1024)
+  g.fillStyle = '#08080a'
+  let seed = 5
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (let k = 0; k < 1500; k++) {
+    const [x, y, a, b, t] = [rnd() * 1024, rnd() * 1024, 6 + rnd() * 8, 6 + rnd() * 7, rnd() * 3]
+    for (const dx of [-1024, 0, 1024]) for (const dy of [-1024, 0, 1024]) {
+      if (x + dx < -20 || x + dx > 1044 || y + dy < -20 || y + dy > 1044) continue
+      g.beginPath(); g.ellipse(x + dx, y + dy, a, b, t, 0, 7); g.fill()
+    }
+  }
+  const tex = new THREE.CanvasTexture(c)
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  tex.anisotropy = 8
+  return tex
+}
+
+export function createLattice() {
+  const uniforms = {
+    w: { value: REST },
+    reach: { value: Math.hypot(COLS * (FULL - REST), middle(FULL) - middle(REST)) },
+    speckle: { value: speckle() },
+    bands: { value: BANDS.map((c) => new THREE.Color(c)) },
+  }
+  const material = new THREE.MeshPhysicalMaterial({
+    roughness: 0.42, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12,
   })
-
-  const R = r * 1.22
-  for (const [x, y] of J) {
-    const n = 22
-    for (let i = 0; i < n; i++) {
-      const [a, b] = [i, i + 1].map((k) => (k / n) * Math.PI * 2)
-      const rim = (t, zz, N) => {
-        const px = x + Math.cos(t) * R
-        const py = y + Math.sin(t) * R
-        return [px, py, zz, ...N, hot(px, py), 0, 0]
-      }
-      const F = [0, 0, 1]
-      tri([x, y, z, ...F, 1, 0, 0], rim(a, z, F), rim(b, z, F))
-      const Na = [Math.cos(a), Math.sin(a), 0]
-      const Nb = [Math.cos(b), Math.sin(b), 0]
-      quad(rim(a, -z, Na), rim(b, -z, Nb), rim(b, z, Nb), rim(a, z, Na))
-    }
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms)
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+        attribute vec3 jointA, jointB; attribute float along;
+        uniform float w; varying vec2 vMove, vPaint; varying float vFace;
+        vec2 place(vec3 j, float w) {
+          float c = sqrt(${(L1 * L1).toFixed(6)} - w * w);
+          float h = sqrt(${(L2 * L2).toFixed(6)} - w * w) - c;
+          return vec2(j.x * w, j.y * h + j.z * c - (${ROWS.toFixed(1)} * h + c) * .5);
+        }`)
+      .replace('#include <beginnormal_vertex>', `
+        vec2 pa = place(jointA, w), pb = place(jointB, w);
+        vec2 dir = pb - pa; dir = length(dir) > 1e-4 ? normalize(dir) : vec2(1., 0.);
+        vec2 side = vec2(-dir.y, dir.x);
+        vec2 mid = mix(pa, pb, along);
+        vMove = mid - mix(place(jointA, ${REST.toFixed(3)}), place(jointB, ${REST.toFixed(3)}), along);
+        // The paint is fixed to each wall, so it travels and turns with it.
+        vPaint = (vec2(along * length(pb - pa) + position.x, position.y) + jointA.xy * vec2(.71, .43) + jointB.xy * vec2(.37, .59)) / ${TILE.toFixed(2)};
+        vFace = normal.z;
+        vec3 objectNormal = vec3(dir * normal.x + side * normal.y, normal.z);`)
+      .replace('#include <begin_vertex>', `
+        vec3 transformed = vec3(mid + dir * position.x + side * position.y, position.z);`)
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform vec3 bands[11]; uniform float reach; uniform sampler2D speckle; varying vec2 vMove, vPaint; varying float vFace;`)
+      .replace('#include <color_fragment>', `
+        float v = clamp(length(vMove) / reach, 0., .9999) * 11.;
+        float edge = fwidth(v) + 1e-4;
+        int band = int(floor(v));
+        vec3 tint = mix(bands[band], bands[min(band + 1, 10)], smoothstep(1. - edge, 1., fract(v)));
+        tint = mix(vec3(texture2D(speckle, vPaint).r) * .9, tint, .84) * mix(.12, 1., texture2D(speckle, vPaint).r);
+        diffuseColor.rgb = mix(vec3(.012, .013, .02), tint, smoothstep(.55, .8, vFace));`)
   }
-
-  const box = (xa, xb, ya, yb, zz, kind) => {
-    const v = (x, y, q, N) => [x, y, q, ...N, 0, 0, kind]
-    const F = [0, 0, 1]
-    quad(v(xa, ya, zz, F), v(xb, ya, zz, F), v(xb, yb, zz, F), v(xa, yb, zz, F))
-    if (kind === 2) return
-    for (const [p, q, N] of [
-      [[xa, ya], [xb, ya], [0, -1, 0]], [[xb, ya], [xb, yb], [1, 0, 0]],
-      [[xb, yb], [xa, yb], [0, 1, 0]], [[xa, yb], [xa, ya], [-1, 0, 0]],
-    ]) quad(v(...p, -zz, N), v(...q, -zz, N), v(...q, zz, N), v(...p, zz, N))
-  }
-  if (grips) {
-    const g = halfWidth + 0.5
-    box(-g, g, halfHeight - 0.05, halfHeight + 1.15, z + 0.28, 1)
-    box(-g, g, -halfHeight - 1.15, -halfHeight + 0.05, z + 0.28, 1)
-  }
-  if (refs) {
-    for (const s of [-1, 1]) {
-      const x = s * (halfWidth + r)
-      for (let y = -halfHeight; y < halfHeight; y += 0.5) box(x - 0.022, x + 0.022, y, y + 0.27, z + 0.06, 2)
-    }
-  }
-  return new Float32Array(out)
+  const mesh = new THREE.Mesh(geometry(), material)
+  mesh.frustumCulled = false
+  return { mesh, setLoad: (load) => { uniforms.w.value = widthAt(load) } }
 }
