@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Lenis from 'lenis'
 import Work from './components/Work'
 import Background from './components/Background'
 import Contact from './components/Contact'
@@ -6,16 +7,31 @@ import { INTRO, LINKS, RESEARCH } from './data/content'
 
 export default function App() {
   const canvas = useRef(null)
+  const scroller = useRef(null)
   const hold = useRef(false)
   const [flat, setFlat] = useState(false)
   const [away, setAway] = useState(false)
+
+  // Soft, weighted scrolling. People who ask for less motion keep the normal one.
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.12 })
+    scroller.current = lenis
+    return () => { lenis.destroy(); scroller.current = null }
+  }, [])
 
   // The 3D code loads after the text, so the page is readable straight away.
   useEffect(() => {
     let stop
     let gone = false
+    const reveal = (el) => {
+      const r = el.getBoundingClientRect()
+      const y = scrollY + r.top + r.height / 2 - innerHeight * (innerWidth > innerHeight ? 0.5 : 0.7)
+      if (scroller.current) scroller.current.scrollTo(y)
+      else scrollTo(0, y)
+    }
     import('./lib/stage')
-      .then(({ createStage }) => { if (!gone) stop = createStage(canvas.current, hold) })
+      .then(({ createStage }) => { if (!gone) stop = createStage(canvas.current, hold, reveal) })
       .catch((err) => { console.error('3D is not available:', err); setFlat(true) })
     return () => { gone = true; stop?.() }
   }, [])
@@ -47,10 +63,11 @@ export default function App() {
           <a href="#contact">Contact</a>
         </nav>
       </header>
-      <main id="main">
+      <main id="main" className={flat ? 'no3d' : undefined}>
         <section className={flat ? 'hero flat' : 'hero'} id="top">
           <div className="sky" />
           <div className="copy">
+            <h1>S C G Sree Soorya Kumar</h1>
             <div className="intro">
               <dl>
                 {INTRO.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
@@ -62,7 +79,6 @@ export default function App() {
                   onContextMenu={(e) => e.preventDefault()}>Hold to stretch</button>
               </p>
             </div>
-            <h1>S C G Sree Soorya Kumar</h1>
           </div>
         </section>
         <section className="research" id="research" data-beads="sea">

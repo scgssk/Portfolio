@@ -83,31 +83,34 @@ export const RESEARCH = {
   about: 'Most materials get thinner when you stretch them. Auxetic metamaterials get wider. The effect comes mainly from their geometry, and I use AI to help design it.',
 }
 
+// `from` and `to` (year-month) decide how many plates an entry gets in the 3D tower. No `to` means it is still going.
 export const EDUCATION = [
-  { what: 'Direct PhD', where: 'School of Interdisciplinary Design and Innovation (SIDI), IIITDM Kancheepuram', when: 'Aug 2026 – now', text: 'Guided by Dr. Rajnish Mallick.' },
-  { what: 'B.E. in Computer Science and Engineering', where: 'Meenakshi College of Engineering, Chennai', when: '2022 – 2026', text: 'CGPA 9.02 out of 10. Academic topper in 2022–23 and 2024–25.' },
-  { what: 'Higher secondary, Computer Science', where: 'Amrita Vidyalayam', when: '2020 – 2022', text: 'Scored 90%.' },
+  { from: '2026-08', what: 'Direct PhD', where: 'School of Interdisciplinary Design and Innovation (SIDI), IIITDM Kancheepuram', when: 'Aug 2026 – now', text: 'Guided by Dr. Rajnish Mallick.' },
+  { from: '2022-11', to: '2026-05', what: 'B.E. in Computer Science and Engineering', where: 'Meenakshi College of Engineering, Chennai', when: '2022 – 2026', text: 'CGPA 9.02 out of 10. Academic topper in 2022–23 and 2024–25.' },
+  { from: '2020-04', to: '2022-05', what: 'Higher secondary, Computer Science', where: 'Amrita Vidyalayam', when: '2020 – 2022', text: 'Scored 90%.' },
 ]
 
 export const EXPERIENCE = [
-  { what: 'Junior Research Fellow', where: 'AIMS Research Lab, IIITDM Kancheepuram', when: 'Aug 2026 – now', text: 'Research and teaching assistant.', site: 'https://aims-research-lab.github.io' },
-  { what: 'AI Intern', where: 'Infosys Springboard', when: 'Oct – Dec 2025', text: 'Trained models for prediction and classification with scikit-learn and TensorFlow.' },
-  { what: 'Full Stack Developer Intern', where: 'Qwicksoft Solutions, Chennai', when: 'Jul – Sep 2025', text: 'Built a React Native app for freight management, with real-time tracking and logistics data from live APIs.' },
-  { what: 'Junior Java Developer and Scrum Master', where: 'BrainMint, Chennai', when: 'Jan – May 2025', text: 'Developed Java backend modules, ran stand-ups and planned sprints. Named best employee of the month.' },
+  { from: '2026-08', what: 'Junior Research Fellow', where: 'AIMS Research Lab, IIITDM Kancheepuram', when: 'Aug 2026 – now', text: 'Research and teaching assistant.', site: 'https://aims-research-lab.github.io' },
+  { from: '2025-10', to: '2025-12', what: 'AI Intern', where: 'Infosys Springboard', when: 'Oct – Dec 2025', text: 'Trained models for prediction and classification with scikit-learn and TensorFlow.' },
+  { from: '2025-07', to: '2025-09', what: 'Full Stack Developer Intern', where: 'Qwicksoft Solutions, Chennai', when: 'Jul – Sep 2025', text: 'Built a React Native app for freight management, with real-time tracking and logistics data from live APIs.' },
+  { from: '2025-01', to: '2025-05', what: 'Junior Java Developer and Scrum Master', where: 'BrainMint, Chennai', when: 'Jan – May 2025', text: 'Developed Java backend modules, ran stand-ups and planned sprints. Named best employee of the month.' },
 ]
 
+// `art` names a picture in src/lib/plates.js
 export const PAPERS = [
-  { what: 'AEON: an energy-aware optimization engine for Python machine learning pipelines', link: 'https://irjaeh.com/index.php/journal/article/view/1675', where: 'International Research Journal on Advanced Engineering Hub', when: 'May 2026', text: 'Makes machine learning code use less energy. Written with Srivatsan P.' },
-  { what: 'Ather: meeting joule budgets on IoT inference nodes', where: 'NCAIQUBIT ’26, Karpagam Academy of Higher Education, Coimbatore', when: 'Mar 2026', text: 'Adapts Python scripts so that small devices stay within an energy limit.' },
+  { art: 'bolt', what: 'AEON: an energy-aware optimization engine for Python machine learning pipelines', link: 'https://irjaeh.com/index.php/journal/article/view/1675', where: 'International Research Journal on Advanced Engineering Hub', when: 'May 2026', text: 'Makes machine learning code use less energy. Written with Srivatsan P.' },
+  { art: 'gauge', what: 'Ather: meeting joule budgets on IoT inference nodes', where: 'NCAIQUBIT ’26, Karpagam Academy of Higher Education, Coimbatore', when: 'Mar 2026', text: 'Adapts Python scripts so that small devices stay within an energy limit.' },
 ]
 
 export const AWARDS = [
-  { what: 'Top 1% in NPTEL’s Machine Learning for Core Engineering Disciplines', where: 'NPTEL', when: 'Jul – Oct 2026', text: 'Scored 96%.' },
-  { what: 'First prize for paper presentation', where: 'NCAAIET 25, Sri Sairam Engineering College', when: '2025', text: 'A paper on AI in finance that began as a hackathon idea.' },
-  { what: 'State level, TN Skills', where: 'Naan Mudhalvan, Tamil Nadu', when: 'Dec 2025', text: 'Reached the third level in web technologies.' },
-  { what: 'Winner, Web Showdown', where: 'Saveetha Engineering College', when: 'Nov 2024', text: 'First prize in a web development contest, with the CodeKrafters Club team.' },
+  { art: 'percent', what: 'Top 1% in NPTEL’s Machine Learning for Core Engineering Disciplines', where: 'NPTEL', when: 'Jul – Oct 2026', text: 'Scored 96%.' },
+  { art: 'first', what: 'First prize for paper presentation', where: 'NCAAIET 25, Sri Sairam Engineering College', when: '2025', text: 'A paper on AI in finance that began as a hackathon idea.' },
+  { art: 'steps', what: 'State level, TN Skills', where: 'Naan Mudhalvan, Tamil Nadu', when: 'Dec 2025', text: 'Reached the third level in web technologies.' },
+  { art: 'cup', what: 'Winner, Web Showdown', where: 'Saveetha Engineering College', when: 'Nov 2024', text: 'First prize in a web development contest, with the CodeKrafters Club team.' },
 ]
 
+// Seven in each group: they are the three rows of the 3D keyboard
 export const SKILLS = [
   ['Web and mobile', 'JavaScript, React, React Native, Next.js, Node.js, Express, Tailwind CSS'],
   ['AI and data', 'Python, NumPy, pandas, scikit-learn, TensorFlow, MongoDB, SQL'],

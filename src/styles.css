@@ -4,6 +4,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; min-width: 0; margin: 0 }
+html.lenis { scroll-behavior: auto !important }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
 body {
   background: var(--ink); color: var(--ink); overflow-x: clip;
@@ -37,7 +38,7 @@ nav .mark { padding: 0 }
   background: linear-gradient(#b9bdc2, var(--mist) 45%, #f1f1ef 78%, #d5d7d9);
 }
 .sky::after { content: ''; position: absolute; inset: 0; background: var(--cobalt); opacity: var(--dive) }
-.copy { z-index: 2; opacity: var(--fade); padding: 78px var(--side) 3.2vh; display: grid; grid-template-rows: 1fr auto; justify-items: start; gap: 8px }
+.copy { z-index: 2; opacity: var(--fade); padding: 72px var(--side) 3.2vh; display: grid; grid-template-rows: auto 1fr; justify-items: start; gap: 8px }
 .hero h1 { font-size: 7.15vw; font-weight: 800; white-space: nowrap; letter-spacing: -.045em; line-height: 1.08 }
 .intro { align-self: center; width: clamp(290px, 27vw, 460px) }
 .intro dl div { padding: clamp(9px, 1.7vh, 18px) 0; border-top: 2px solid var(--ink) }
@@ -78,19 +79,65 @@ article .tools { color: #a5a6b0; font-size: 16px }
 }
 .work .go a:hover { background: var(--white); color: var(--ink) }
 
-/* background */
-.background { background: var(--paper); padding: 16vh var(--side) 14vh }
-.background h2 { font-size: clamp(34px, 5.4vw, 92px); margin: 1.5em 0 .5em }
-.background h2:first-child { margin-top: 0 }
-.rows li, .skills div { display: grid; grid-template-columns: 5fr 3fr 4fr; gap: 8px 3vw; padding: 24px 0; border-top: 2px solid var(--ink) }
-.rows h3 { font-size: clamp(21px, 1.9vw, 31px); line-height: 1.12; letter-spacing: -.02em }
+/* background: .mast, .screen and .keys are empty boxes that the 3D plates are drawn into */
+.background { background: var(--paper) }
+.background h2 { font-size: clamp(36px, 5vw, 88px) }
 .where { font-weight: 600 }
 .where span { display: block; font-weight: 400 }
-.skills div { grid-template-columns: 5fr 7fr }
-.skills dt { font-weight: 700; font-stretch: 125%; font-size: clamp(21px, 1.9vw, 31px); line-height: 1.12; letter-spacing: -.02em }
-.skills dd { font-size: clamp(17px, 1.5vw, 21px) }
-.background .go { margin-top: 44px }
+.background a:hover { color: var(--cobalt) }
+
+/* study on the left, the tower of months in the middle, work on the right */
+.years { display: grid; grid-template-columns: 100%; padding: 0 var(--side) }
+.mast { grid-area: 1/1/span 9; justify-self: center; position: sticky; top: 0; width: 32vw; height: 100vh; height: 100svh }
+.years > .over { grid-column: 1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 34vw }
+.lead { align-items: center; min-height: 100vh }
+.lead p { margin-top: 16px; font-size: clamp(17px, 1.35vw, 21px); max-width: 17em }
+.study .entry { position: sticky; top: 0 }
+.entry { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.45 }
+.entry h3 { font-size: clamp(27px, 2.9vw, 54px); line-height: 1.02 }
+
+.card { display: contents }
+
+.month { position: fixed; z-index: 3; left: 0; top: 0; padding: 8px 16px; border-radius: 99px; background: var(--ink); color: var(--white); font-weight: 600; font-size: 15px; line-height: 1.5; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s }
+.month.on { opacity: 1 }
+
+/* papers and awards beside the wall of tiles */
+.records { display: grid; grid-template-columns: 1fr 48vw; gap: 4vw; padding: 12vh var(--side) 0 }
+.list { padding-top: 24vh }
+.screen { position: sticky; top: 0; height: 100vh; height: 100svh }
+.list h2 { margin: 0 0 6vh }
+.group + .group { margin-top: 16vh }
+.list li { min-height: 36vh; padding: 20px 0; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.45 }
+.list h3 { font-size: clamp(23px, 2.2vw, 40px); line-height: 1.08; transition: color .3s }
+.list li.on h3 { color: var(--cobalt) }
+.list p { margin-top: 10px; max-width: 32em }
+
+/* skills on a keyboard */
+.skills { padding: 24vh var(--side) 16vh }
+.keys { height: min(64vh, 42vw) }
+.skills dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 4vw; margin-top: 3vh }
+.skills dt { font-weight: 700; font-stretch: 125%; font-size: clamp(20px, 1.7vw, 28px); letter-spacing: -.02em }
+.skills dd { margin: 8px 0 0; font-size: clamp(16px, 1.25vw, 20px) }
+.skills .go { margin-top: 7vh }
 .background .go a:hover { background: var(--ink); color: var(--white) }
+
+/* the same content as a plain page when 3D is not available */
+.no3d :is(.mast, .month, .screen, .keys, .lead p) { display: none }
+.no3d :is(.lead, .entry, .list li) { min-height: 0 }
+.no3d .years { padding-top: 14vh }
+.no3d .years > .over { column-gap: 5vw }
+.no3d .entry { position: static; padding: 26px 0 }
+.no3d .records { grid-template-columns: 1fr; padding-top: 14vh }
+.no3d .list { padding-top: 0 }
+.no3d .skills { padding-top: 14vh }
+
+/* each entry comes into focus as its plates light up */
+@media (min-aspect-ratio: 1/1) and (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  main:not(.no3d) .entry .card > * { transition: opacity .6s, transform .8s cubic-bezier(.2, .8, .2, 1) }
+  main:not(.no3d) .entry:not(.on):not(:focus-within) .card > * { opacity: .12; transform: translateY(26px) }
+  .entry .card > :nth-child(2) { transition-delay: .06s !important }
+  .entry .card > :nth-child(3) { transition-delay: .12s !important }
+}
 
 /* contact */
 .contact { background: var(--cobalt); color: var(--white); min-height: 100vh; padding: 16vh var(--side) 10vh }
@@ -112,8 +159,8 @@ footer p:last-child { display: flex; gap: 24px }
 
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {
   .copy { gap: 14px }
-  .hero h1 { grid-row: 1; align-self: end; font-size: clamp(38px, min(13.4vw, 7.6svh), 112px); max-width: 6.6em; white-space: normal; line-height: .94; text-wrap: wrap }
-  .intro { grid-row: 2; width: 100% }
+  .hero h1 { font-size: clamp(38px, min(13.4vw, 7.6svh), 112px); max-width: 6.6em; white-space: normal; line-height: .94; text-wrap: wrap }
+  .intro { width: 100%; align-self: end }
   .intro dl div { display: grid; grid-template-columns: 7.2em 1fr; align-items: baseline; padding: 7px 0; border-width: 1.5px }
   .intro dd { font-size: clamp(16px, 2.5vw, 21px) }
   .research { padding-bottom: 52vh }
@@ -123,8 +170,63 @@ footer p:last-child { display: flex; gap: 24px }
   .facts { grid-template-columns: 1fr }
   article { align-items: flex-end; padding-bottom: 6vh }
   article .over { width: 100% }
-  .rows li, .skills div { grid-template-columns: 1fr }
+  .years > .over, .no3d .years > .over { grid-template-columns: 1fr }
+  .records { grid-template-columns: 100% }
+  .skills dl { grid-template-columns: 1fr }
+  .lead p { max-width: none }
+  .entry h3, .list h3 { font-size: clamp(24px, 6.8vw, 50px); line-height: 1.04 }
+  .entry, .list li { font-size: clamp(16px, 2.6vw, 21px) }
+
+  /* The 3D stays in the top of the screen and one card at a time shows below it.
+     Entries are only scrolling room: plates.js marks the one to show with .on */
+  main:not(.no3d) {
+    --stage: min(58svh, 100svh - 312px);
+    --top: calc(var(--stage) + 14px);
+    --head: max(36px, 7vw);
+    --key: min(22.5vw, 150px);
+    h2 { font-size: var(--head) }
+    .years { display: block }
+    .mast { width: 100%; height: var(--stage) }
+    .lead { position: sticky; top: 0; height: 100svh; min-height: 0; margin-top: calc(-1 * var(--stage)); padding-top: var(--top); align-content: start; row-gap: 26px; transition: opacity .3s }
+    .lead.gone { opacity: 0 }
+    .lead p { margin-top: 8px }
+    .study .entry { position: static }
+    .entry, .list li { display: block; height: 78svh; min-height: 0; padding: 0 }
+    .card, .list h2 { position: fixed; top: var(--top); left: var(--side); right: var(--side); margin: 0; opacity: 0; pointer-events: none; transition: opacity .3s, transform .5s cubic-bezier(.2, .8, .2, 1) }
+    .card { display: grid; gap: 10px; transform: translateY(22px) }
+    .on > .card, .group.on h2 { opacity: 1; transform: none; pointer-events: auto }
+    .study h3 { color: var(--cobalt) }
+    .records { display: grid; gap: 0; padding-top: 0 }
+    .list, .screen { grid-area: 1/1 }
+    .list { padding-top: 38svh }
+    .screen { height: var(--stage) }
+    .group + .group { margin-top: 0 }
+    .list .card { top: calc(var(--top) + var(--head) + 14px); gap: 8px }
+    .list .card > * { margin: 0 }
+    .list h3 { font-size: clamp(23px, 5vw, 38px) }
+    .list li.on h3 { color: inherit }
+    .skills { padding-top: 26svh }
+    .skills .over { transition: opacity .4s }
+    .skills:not(.on, :focus-within) .over { opacity: 0 }
+    .keys { display: none }
+    .skills dl { gap: 30px; margin-top: 34px }
+    .skills dl > div { padding-bottom: calc(var(--key) * 2.1) }
+    .skills dd { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  }
   .contact .over { grid-template-columns: 1fr; gap: 40px }
+}
+/* a phone held sideways: text on the left, 3D on the right */
+@media (max-width: 760px) and (min-aspect-ratio: 1/1) {
+  main:not(.no3d) {
+    --stage: 100svh; --top: 18svh; --head: 34px;
+    .mast, .screen { width: 46vw; margin-left: auto }
+    .list h2, .card { right: 52vw }
+    .lead p { max-width: 46vw }
+    .entry h3, .list h3 { font-size: 23px }
+    .entry, .list li { font-size: 15px }
+    .list h2 { top: 7svh }
+    .list .card { top: calc(7svh + 48px) }
+  }
 }
 @media (max-width: 420px) { nav { font-size: 14px; gap: 11px; padding-right: 18px } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } * { transition: none !important } }

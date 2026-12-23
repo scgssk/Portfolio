@@ -1,20 +1,41 @@
-// One fixed canvas behind the text. It shows the lattice in the hero, and beads further down.
+// One fixed canvas behind the text. It shows the lattice in the hero, beads for the projects and
+// the contact form, and the plates (plates.js) in the light section between them.
 // Sections say what they want with data-beads="name" (and data-accent for the colour).
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { createLattice, openingY } from './lattice'
 import { createBeads } from './beads'
+import { createPlates } from './plates'
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const smooth = (v, a, b) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t) }
 const lerp = (a, b, t) => a + (b - a) * t
 
-export function createStage(canvas, hold) {
+// What the metal plates reflect: a grey studio with a few long lamps, so edges and faces catch light as they turn.
+const studio = () => {
+  const s = new THREE.Scene()
+  s.background = new THREE.Color(0.42, 0.43, 0.46)
+  const lamp = (power, w, h, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power), side: THREE.DoubleSide }))
+    m.position.set(x, y, z)
+    m.lookAt(0, 0, 0)
+    s.add(m)
+  }
+  lamp(5, 9, 3, 0, 9, -3)
+  lamp(4, 2, 10, -9, 2, 3)
+  lamp(2.6, 2, 10, 9, 1, 2)
+  lamp(2.2, 7, 1.6, 2, 4, 9)
+  lamp(0.03, 14, 7, 0, -7, 5)
+  return s
+}
+
+export function createStage(canvas, hold, reveal) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const small = Math.min(innerWidth, innerHeight) < 600
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.autoClear = false
   renderer.toneMapping = THREE.NeutralToneMapping
+  renderer.shadowMap.enabled = true
 
   // hero
   const hero = new THREE.Scene()
@@ -22,6 +43,7 @@ export function createStage(canvas, hold) {
   const pmrem = new THREE.PMREMGenerator(renderer)
   hero.environment = pmrem.fromScene(room, 0.03).texture
   hero.environmentIntensity = 0.55
+  const metal = pmrem.fromScene(studio(), 0.02).texture
   pmrem.dispose()
   const key = new THREE.DirectionalLight('#fff', 1.9)
   key.position.set(-5, 8, 9)
@@ -50,10 +72,12 @@ export function createStage(canvas, hold) {
   const cover = document.querySelector('.background')  // the white section: no beads over it
   const contact = document.querySelector('.contact')
   const facts = document.querySelector('.facts')
+  const plates = createPlates(cover, metal, still, reveal)
+  let sharp = 1                                        // lowered on slow computers, see draw()
   const measure = () => {
     W = canvas.clientWidth || innerWidth
     H = canvas.clientHeight || innerHeight
-    const dpr = Math.min(devicePixelRatio || 1, small ? 2 : 1.75)
+    const dpr = Math.min(devicePixelRatio || 1, small ? 2 : 1.75) * sharp
     renderer.setPixelRatio(dpr)
     renderer.setSize(W, H, false)
     for (const c of [eye, lens]) { c.aspect = W / H; c.updateProjectionMatrix() }
@@ -62,13 +86,14 @@ export function createStage(canvas, hold) {
     const wide = W / H > 1
     const base = copyEl.getBoundingClientRect()
     const [intro, name] = ['.intro', 'h1'].map((q) => copyEl.querySelector(q).getBoundingClientRect())
-    const top = 78
-    const free = Math.max(110, (wide ? name.top : Math.min(name.top, intro.top)) - base.top - top - 8)
+    const top = name.bottom - base.top + 10
+    const free = Math.max(110, (wide ? H - 26 : intro.top - base.top - 8) - top)
     const left = wide ? intro.right : 0
     const span = 2 * Math.tan((15 * Math.PI) / 180)
     room3d.far = Math.max((9.4 * H) / free, wide ? (18 * H) / (W - left) : (15.7 * 0.52 * H) / W) / span
     room3d.y = ((top + free / 2 - H / 2) / H) * room3d.far * span
     room3d.x = (-left / 2 / H) * room3d.far * span
+    plates.measure(W, H, dpr)
     for (const s of stops) {
       const r = s.el.getBoundingClientRect()
       s.middle = r.top + scrollY + r.height / 2
@@ -99,26 +124,49 @@ export function createStage(canvas, hold) {
   }
   const size = (name) => (name === 'mail' && W / H <= 1 ? 0 : name === 'sea' ? 3.6 : small ? 3.8 : 3.3)
 
-  const pointer = { x: 0, y: 0, sx: 0, sy: 0, on: 0 }
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0, on: 0, down: false }
   const move = (e) => {
     pointer.x = (e.clientX / W) * 2 - 1
     pointer.y = 1 - (e.clientY / H) * 2
     pointer.on = e.pointerType === 'mouse' ? 1 : 0
   }
-  if (!still) addEventListener('pointermove', move, { passive: true })
+  const push = (e) => { move(e); pointer.on = 1; pointer.down = true }
+  const lift = (e) => { pointer.down = false; pointer.on = e.pointerType === 'mouse' ? 1 : 0 }
+  addEventListener('pointermove', move, { passive: true })
+  addEventListener('pointerdown', push, { passive: true })
+  addEventListener('pointerup', lift, { passive: true })
+  addEventListener('pointercancel', lift, { passive: true })
 
   let load = 0
   let frame = 0
   let last = performance.now()
   let clock = 0
+  let pace = 0.016                                     // average seconds per frame
+  let since = 0
+  let retries = 3
   const draw = (now) => {
     frame = requestAnimationFrame(draw)
-    const dt = Math.min(0.05, (now - last) / 1000)
+    const gap = (now - last) / 1000
+    const dt = Math.min(0.05, gap)
+    // Below about 25 frames a second, give up some sharpness to keep scrolling smooth.
+    if (gap < 0.25) { pace += (gap - pace) * 0.05; since += gap }
+    if (pace > 0.04 && since > 1.5 && sharp > 0.65) {
+      sharp *= 0.85
+      since = 0
+      measure()
+    } else if (sharp < 1 && retries && pace < 0.035 && since > 5) {   // it was only a hiccup: sharpen again
+      sharp = 1
+      retries--
+      since = 0
+      measure()
+    }
     last = now
-    if (!still) clock += dt
+    if (!still) clock += Math.min(0.25, gap)           // real time, so slow computers do not see slow motion
     const y = scrollY
-    pointer.sx += (pointer.x - pointer.sx) * (1 - Math.exp(-dt * 5))
-    pointer.sy += (pointer.y - pointer.sy) * (1 - Math.exp(-dt * 5))
+    if (!still) {
+      pointer.sx += (pointer.x - pointer.sx) * (1 - Math.exp(-dt * 5))
+      pointer.sy += (pointer.y - pointer.sy) * (1 - Math.exp(-dt * 5))
+    }
     renderer.clear()
 
     const p = clamp(y / heroRun)
@@ -142,6 +190,15 @@ export function createStage(canvas, hold) {
     const sheet = cover.getBoundingClientRect()
     const above = Math.min(H, sheet.top)
     const below = Math.min(H, H - sheet.bottom)
+    if (sheet.top < H && sheet.bottom > 0) {
+      plates.frame(dt, clock, pointer)
+      const [from, to] = [Math.max(0, sheet.top), Math.min(H, sheet.bottom)]
+      renderer.setScissor(0, H - to, W, to - from)
+      renderer.setScissorTest(true)
+      renderer.render(plates.scene, plates.eye)
+      renderer.setScissorTest(false)
+      cover.style.cursor = plates.grab ? 'pointer' : ''
+    } else plates.rest()
     if (above <= 0 && below <= 0) return
     let a = stops[stops.length - 1]                    // the envelope
     let b = a
@@ -179,6 +236,10 @@ export function createStage(canvas, hold) {
     watch.disconnect()
     removeEventListener('resize', measure)
     removeEventListener('pointermove', move)
+    removeEventListener('pointerdown', push)
+    removeEventListener('pointerup', lift)
+    removeEventListener('pointercancel', lift)
+    plates.stop()
     renderer.dispose()
   }
 }
